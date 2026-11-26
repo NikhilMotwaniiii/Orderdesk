@@ -103,6 +103,8 @@ export class EvidenceService implements EvidenceInterface {
     requireFeature(
       this.config.capabilities.packingEvidence || this.config.capabilities.deliveryEvidence,
     );
+    if (!(await this.prisma.order.findUnique({ where: { id }, select: { id: true } })))
+      throw new AppError(404, 'ORDER_NOT_FOUND', 'Order not found.');
     return this.prisma.orderEvidence.findMany({
       where: {
         orderId: id,

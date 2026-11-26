@@ -1,7 +1,7 @@
 'use client';
 import { AlertCircle, LoaderCircle, PackageSearch, RefreshCw, CheckCircle2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import { ApiError } from '@/lib/api-client';
+import { ApiError, validationMessages } from '@/lib/api-client';
 export function ErrorPanel({ error, retry }: { error: Error; retry?: () => void }) {
   return (
     <div className="notice notice-error" role="alert">
@@ -15,6 +15,13 @@ export function ErrorPanel({ error, retry }: { error: Error; retry?: () => void 
               : 'Something needs your attention'}
         </strong>
         <p>{error.message}</p>
+        {validationMessages(error).length > 0 && (
+          <ul>
+            {validationMessages(error).map((message) => (
+              <li key={message}>{message}</li>
+            ))}
+          </ul>
+        )}
         {error instanceof ApiError && error.requestId && (
           <small>Request {error.requestId.slice(0, 8)}</small>
         )}

@@ -3,7 +3,7 @@ import { controller, httpGet, httpPost, request, response } from 'inversify-expr
 import type { Request, Response, RequestHandler } from 'express';
 import multer from 'multer';
 import { Type } from 'class-transformer';
-import { IsIn, IsInt, Min } from 'class-validator';
+import { IsIn, IsInt, Min, Max } from 'class-validator';
 import type { EvidenceType } from '@prisma/client';
 import { BaseController } from '../common-module/base';
 import { EvidenceTypes, CommonTypes } from '../common-module/types';
@@ -13,8 +13,9 @@ import { context } from '../common-module/context';
 import { BaseMiddleware } from 'inversify-express-utils';
 import { injectable } from 'inversify';
 import type { Config } from '../../config/config';
+import { AppError } from '../common-module/errors';
 class UploadPayload {
-  @Type(() => Number) @IsInt() @Min(1) expectedVersion!: number;
+  @Type(() => Number) @IsInt() @Min(1) @Max(2147483647) expectedVersion!: number;
   @IsIn(['PACKING_PROOF', 'DELIVERY_PROOF']) evidenceType!: EvidenceType;
 }
 @injectable()
@@ -34,10 +35,17 @@ export class UploadLimit extends BaseMiddleware {
     }
   };
 }
-const upload = multer({
+const parseUpload = multer({
   storage: multer.memoryStorage(),
   limits: { fileSize: 5 * 1024 * 1024, files: 1, fields: 2, parts: 3 },
 }).single('file');
+const upload: RequestHandler = (req, res, next) => {
+  parseUpload(req, res, (error: unknown) => {
+    if (error && !(error instanceof multer.MulterError))
+      return next(new AppError(400, 'INVALID_EVIDENCE', 'The multipart upload is malformed.'));
+    next(error);
+  });
+};
 @controller('/api/orders/:id/evidence')
 export class EvidenceController extends BaseController {
   constructor(@inject(EvidenceTypes.service) private readonly service: EvidenceInterface) {

@@ -192,7 +192,7 @@ export const openapi = {
                 required: ['file', 'expectedVersion', 'evidenceType'],
                 properties: {
                   file: { type: 'string', format: 'binary' },
-                  expectedVersion: { type: 'integer', minimum: 1 },
+                  expectedVersion: { type: 'integer', minimum: 1, maximum: 2147483647 },
                   evidenceType: { type: 'string', enum: ['PACKING_PROOF', 'DELIVERY_PROOF'] },
                 },
               },
@@ -296,7 +296,20 @@ export const openapi = {
             properties: {
               code: str,
               message: str,
-              details: { type: 'object', additionalProperties: true },
+              details: {
+                type: 'object',
+                additionalProperties: true,
+                properties: {
+                  fields: {
+                    type: 'array',
+                    items: {
+                      type: 'object',
+                      required: ['field', 'messages'],
+                      properties: { field: str, messages: { type: 'array', items: str } },
+                    },
+                  },
+                },
+              },
             },
           },
           requestId: uuid,
@@ -371,7 +384,7 @@ export const openapi = {
         additionalProperties: false,
         required: ['expectedVersion'],
         properties: {
-          expectedVersion: { type: 'integer', minimum: 1 },
+          expectedVersion: { type: 'integer', minimum: 1, maximum: 2147483647 },
           reason: { type: 'string', minLength: 3, maxLength: 500 },
         },
       },
@@ -380,7 +393,7 @@ export const openapi = {
         additionalProperties: false,
         required: ['expectedVersion', 'status'],
         properties: {
-          expectedVersion: { type: 'integer', minimum: 1 },
+          expectedVersion: { type: 'integer', minimum: 1, maximum: 2147483647 },
           status: { type: 'string', enum: statuses },
           reason: { type: 'string', minLength: 3, maxLength: 500 },
           evidenceIds: { type: 'array', maxItems: 3, items: uuid },
@@ -391,7 +404,7 @@ export const openapi = {
         additionalProperties: false,
         required: ['expectedVersion', 'items', 'reason'],
         properties: {
-          expectedVersion: { type: 'integer', minimum: 1 },
+          expectedVersion: { type: 'integer', minimum: 1, maximum: 2147483647 },
           reason: { type: 'string', minLength: 3, maxLength: 500 },
           repacked: { type: 'boolean' },
           items: {

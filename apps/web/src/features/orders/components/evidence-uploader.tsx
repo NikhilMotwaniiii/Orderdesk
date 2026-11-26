@@ -1,7 +1,7 @@
 'use client';
 import { useEffect, useRef, useState } from 'react';
 import { Camera, Upload, Trash2 } from 'lucide-react';
-import { ApiError } from '@/lib/api-client';
+import { ApiError, validationMessages } from '@/lib/api-client';
 import { Button } from '@/components/ui/button';
 interface Upload {
   id: string;
@@ -67,7 +67,16 @@ export function EvidenceUploader({
               return;
             }
             if (xhr.status >= 200 && xhr.status < 300) resolve(body as Upload);
-            else reject(new Error(body.error?.message ?? 'Upload failed.'));
+            else
+              reject(
+                new ApiError(
+                  xhr.status,
+                  body.error?.code ?? 'UPLOAD_FAILED',
+                  body.error?.message ?? 'Upload failed.',
+                  body.error?.details,
+                  body.requestId,
+                ),
+              );
           };
           const form = new FormData();
           form.append('expectedVersion', String(version));
@@ -79,7 +88,7 @@ export function EvidenceUploader({
         f.error = undefined;
         f.progress = 100;
       } catch (error) {
-        f.error = (error as Error).message;
+        f.error = [(error as Error).message, ...validationMessages(error as Error)].join(' ');
       }
       setFiles([...next]);
     }

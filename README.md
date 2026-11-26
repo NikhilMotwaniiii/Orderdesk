@@ -34,6 +34,8 @@ Separate Next.js and Express applications use shared transport declarations, inj
 
 Commands: npm run build, npm run typecheck, npm run lint, npm run format:check, npm test, npm run test:integration and npm run test:e2e. Browser tests now target the single complete workflow. Internal stock-test and synthetic-seed fixtures isolate customer allocation; they are not selectable application versions.
 
+API validation, HTTP error meanings and test coverage are documented in [docs/api-validation.md](docs/api-validation.md).
+
 See docs/architecture/architecture.md, docs/decisions/decisions.md and docs/verification.md. Historical load measurements are retained in docs/performance.md and are not measurements of this revised checkout. Docker access from the authoring session remains blocked by the Windows engine-pipe permissions.
 
 ![Customer verification](docs/screenshots/enhanced-checkout.png)

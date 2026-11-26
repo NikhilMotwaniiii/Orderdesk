@@ -55,3 +55,23 @@ export function mutate<T>(url: string, method: string, payload: unknown, key: st
     headers: { 'Idempotency-Key': key },
   });
 }
+
+export function validationMessages(error: Error): string[] {
+  if (!(error instanceof ApiError) || error.code !== 'VALIDATION_ERROR') return [];
+  const fields = error.details?.fields;
+  if (!Array.isArray(fields)) return [];
+  return fields.flatMap((issue: unknown) => {
+    if (
+      !issue ||
+      typeof issue !== 'object' ||
+      !('field' in issue) ||
+      !('messages' in issue) ||
+      typeof issue.field !== 'string' ||
+      !Array.isArray(issue.messages)
+    )
+      return [];
+    return issue.messages
+      .filter((message: unknown): message is string => typeof message === 'string')
+      .map((message: string) => issue.field + ': ' + message);
+  });
+}
