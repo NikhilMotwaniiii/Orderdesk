@@ -4,13 +4,19 @@ One commerce operations console with the full workflow enabled: catalogue, verif
 
 ## Start
 
-Run Docker Desktop, then:
+Prerequisites: Docker with Docker Compose installed and running with Linux containers, internet access for the first build, and free local ports 3000, 4000, 5432 and 6379. Docker Desktop includes Compose on Windows/macOS.
+
+Extract or clone the source, open a terminal in the `orderdesk` folder containing `docker-compose.yml`, then run:
 
 ```sh
 docker compose up --build -d
 ```
 
-Open http://localhost:3000. Interactive API documentation: http://localhost:3000/api/docs. Existing orders and inventory remain in persistent volumes. Normal startup applies migrations and adds missing catalogue products without resetting stock.
+The first build can take several minutes. Check `docker compose ps` and wait for the API and web services to be healthy, then open http://localhost:3000. Interactive API documentation: http://localhost:3000/api/docs.
+
+For this Docker path, no Node.js/npm installation, `.env` creation, separate database/Redis installation, manual migration/seeding, SMS account or API keys are required. Compose provides local defaults, installs dependencies, builds both apps, starts PostgreSQL/Redis, applies migrations and seeds the catalogue automatically. Existing orders and inventory remain in persistent volumes; startup never resets modified stock.
+
+If a service fails, inspect `docker compose logs init api web`. The local-development instructions below are an alternative to Docker, not additional required setup.
 
 For local Node development, copy .env.example to .env, run npm ci, start PostgreSQL/Redis, then run npm run db:generate, npm run db:migrate, npm run db:seed and npm run dev. Node 22.18+ and npm 10+ are required.
 
