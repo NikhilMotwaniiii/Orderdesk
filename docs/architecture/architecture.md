@@ -1,3 +1,5 @@
+> Revised scope: Orderdesk has one complete workflow. APP_MODE and capability-disable environment switches are removed. Verification, delivery details, reductions, evidence and Delivered status are always enabled. Only photo requirements and the development inbox remain configurable.
+
 # Architecture and consistency
 
 Orderdesk is a modular monolith with an independently built Next.js console and Express API. PostgreSQL is authoritative. Redis holds disposable rate-limit counters. There are no authenticated employee identities, microservices or payment integrations.
@@ -61,10 +63,10 @@ stateDiagram-v2
   PACKED --> SHIPPED
   PLACED --> CANCELLED
   PACKED --> CANCELLED
-  SHIPPED --> DELIVERED: enhanced feature only
+  SHIPPED --> DELIVERED: delivery confirmation
 ```
 
-No skipped, backward or terminal-state transitions are permitted. Assignment mode ends at SHIPPED or CANCELLED. Quantity reductions preserve status and its timestamp, increment the order version, and create detailed modification rows. Removing all remaining quantities invokes the same full cancellation operation. Packed reductions require explicit physical repacking confirmation.
+No skipped, backward or terminal-state transitions are permitted. SHIPPED can advance to DELIVERED; DELIVERED and CANCELLED are terminal. Quantity reductions preserve status and its timestamp, increment the order version, and create detailed modification rows. Removing all remaining quantities invokes the same full cancellation operation. Packed reductions require explicit physical repacking confirmation.
 
 ## Placement transaction
 

@@ -1,8 +1,7 @@
 import { defineConfig, devices } from '@playwright/test';
 export default defineConfig({
   testDir: './tests',
-  testMatch:
-    process.env.E2E_MODE === 'enhanced' ? 'enhanced-journey.spec.ts' : 'order-journey.spec.ts',
+  testMatch: 'enhanced-journey.spec.ts',
   fullyParallel: false,
   workers: 1,
   retries: process.env.CI ? 1 : 0,

@@ -101,17 +101,19 @@ describe('server-controlled capabilities', () => {
       }).LOAD_TEST_MODE,
     ).toBe(true);
   });
-  it('defaults to assignment mode', () => {
+  it('always enables the complete operations workflow', () => {
     const c = parseConfig(base);
-    expect(c.capabilities.mobileVerification).toBe(false);
-    expect(c.capabilities.partialCancellation).toBe(false);
+    expect(c.capabilities.mobileVerification).toBe(true);
+    expect(c.capabilities.partialCancellation).toBe(true);
   });
   it('enables enhanced operations', () => {
-    expect(parseConfig({ ...base, APP_MODE: 'enhanced' }).capabilities.deliveredStatus).toBe(true);
+    expect(parseConfig(base).capabilities.deliveredStatus).toBe(true);
   });
-  it('rejects inconsistent flags', () => {
-    expect(() => parseConfig({ ...base, FEATURE_DELIVERY_DETAILS: 'true' })).toThrow();
-    expect(() => parseConfig({ ...base, REQUIRE_PACKING_EVIDENCE: 'true' })).toThrow();
+  it('ignores obsolete mode and feature switches', () => {
+    expect(
+      parseConfig({ ...base, APP_MODE: 'assignment', FEATURE_MOBILE_VERIFICATION: 'false' })
+        .capabilities.mobileVerification,
+    ).toBe(true);
   });
   it('forbids production OTP inspection', () => {
     expect(() =>
@@ -119,6 +121,6 @@ describe('server-controlled capabilities', () => {
     ).toThrow();
   });
   it('rejects malformed booleans', () => {
-    expect(() => parseConfig({ ...base, FEATURE_DELIVERED_STATUS: 'yes' })).toThrow();
+    expect(() => parseConfig({ ...base, REQUIRE_PACKING_EVIDENCE: 'yes' })).toThrow();
   });
 });

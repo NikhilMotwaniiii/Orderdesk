@@ -16,7 +16,7 @@ const databaseUrl =
   'postgresql://orderdesk:orderdesk_local@localhost:5432/orderdesk_test?connection_limit=6';
 if (!new URL(databaseUrl).pathname.endsWith('_test'))
   throw new Error('Integration tests require an isolated database ending _test');
-const config = parseConfig({
+const parsedConfig = parseConfig({
   ...process.env,
   NODE_ENV: 'test',
   DATABASE_URL: databaseUrl,
@@ -27,9 +27,20 @@ const config = parseConfig({
   WRITE_LIMIT: '10000',
   IP_LIMIT: '100000',
   SERVICE_WRITE_LIMIT: '100000',
-  APP_MODE: 'assignment',
   MOCK_OTP_INSPECTION: 'false',
 });
+const config = {
+  ...parsedConfig,
+  capabilities: {
+    ...parsedConfig.capabilities,
+    mobileVerification: false,
+    deliveryDetails: false,
+    partialCancellation: false,
+    packingEvidence: false,
+    deliveryEvidence: false,
+    deliveredStatus: false,
+  },
+};
 const prisma = new PrismaClient({ datasources: { db: { url: databaseUrl } } });
 const second = new PrismaClient({ datasources: { db: { url: databaseUrl } } });
 const barrier = new PrismaClient({ datasources: { db: { url: databaseUrl } } });
@@ -44,7 +55,6 @@ const enhancedConfig = {
   ...config,
   capabilities: {
     ...config.capabilities,
-    mode: 'enhanced' as const,
     mobileVerification: true,
     deliveryDetails: true,
     partialCancellation: true,
@@ -140,7 +150,7 @@ async function race(
   }
   return Promise.all([a, b]);
 }
-describe('mandatory assignment integrity', () => {
+describe('core order integrity', () => {
   it('places a successful single-product order with correct money, stock and history', async () => {
     const r = await place();
     expect(r.status).toBe(201);

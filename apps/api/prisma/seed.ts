@@ -13,16 +13,18 @@ async function main() {
   try {
     await seedCatalogue(prisma);
     if (process.argv.includes('--demo')) {
-      const config = parseConfig({
-        ...process.env,
-        APP_MODE: 'assignment',
-        FEATURE_MOBILE_VERIFICATION: 'false',
-        FEATURE_DELIVERY_DETAILS: 'false',
-        FEATURE_PARTIAL_CANCELLATION: 'false',
-        FEATURE_PACKING_EVIDENCE: 'false',
-        FEATURE_DELIVERY_EVIDENCE: 'false',
-        FEATURE_DELIVERED_STATUS: 'false',
-      });
+      const config = {
+        ...parseConfig(process.env),
+        capabilities: {
+          ...parseConfig(process.env).capabilities,
+          mobileVerification: false,
+          deliveryDetails: false,
+          partialCancellation: false,
+          packingEvidence: false,
+          deliveryEvidence: false,
+          deliveredStatus: false,
+        },
+      };
       const c = createContainer(prisma, createClient({ url: config.REDIS_URL }), config);
       const place = c.get<PlacementInterface>(OrderTypes.placement);
       const fulfil = c.get<FulfilmentInterface>(OrderTypes.fulfilment);

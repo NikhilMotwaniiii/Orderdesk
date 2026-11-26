@@ -1,3 +1,5 @@
+> Revised scope: Orderdesk has one complete workflow. APP_MODE and capability-disable environment switches are removed. Verification, delivery details, reductions, evidence and Delivered status are always enabled. Only photo requirements and the development inbox remain configurable.
+
 # Requirements traceability
 
 All paths below are relative to the repository root. The original four hiring requirements are the primary acceptance boundary.
@@ -17,7 +19,7 @@ All paths below are relative to the repository root. The original four hiring re
 
 | Capability                                     | Location / verification                                                                                                                                                                                                   |
 | ---------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Environment-based assignment/enhanced flags    | `apps/api/src/config/config.ts`, read-only config controller; unit flag checks and feature-disabled integration tests                                                                                                     |
+| Single complete workflow                       | `apps/api/src/config/config.ts`, read-only capability controller; unit tests ensure obsolete switches cannot disable the complete workflow                                                                                |
 | Durable idempotency + version protection       | Common transaction manager, order services; replay/hash-conflict, coordinated races and stale reductions                                                                                                                  |
 | Inventory/status/modification history          | Inventory service, history/modification models and append-only SQL triggers; detail/inventory screens                                                                                                                     |
 | Date presets, sorting, pagination, URL filters | Order list feature and DTO/repository; date/status/search integration test                                                                                                                                                |

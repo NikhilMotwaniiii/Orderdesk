@@ -43,8 +43,8 @@ function observe(r) {
 }
 export function setup() {
   const r = http.get(`${base}/api/config`);
-  if (r.status !== 200 || r.json('mode') !== 'assignment' || !r.json('loadTestEnvironment'))
-    fail('Run the load profile in assignment mode.');
+  if (r.status !== 200 || !r.json('loadTestEnvironment'))
+    fail('Run against a dedicated load-test environment.');
   const p = http.get(`${base}/api/products`).json();
   return {
     runId: Date.now().toString(36),
@@ -67,29 +67,17 @@ export default function (data) {
     }
   } else {
     const key = `load-${data.runId}-${__VU}-${__ITER}`;
-    const product = data.products[(__VU + __ITER) % data.products.length];
-    const r = http.post(
-      `${base}/api/orders`,
-      JSON.stringify({ items: [{ productId: product, quantity: 1 }] }),
-      { headers: headers(key), tags: { kind: 'write' } },
-    );
-    observe(r);
-    if (r.status === 201) {
-      const id = r.json('id');
-      const packed = http.patch(
-        `${base}/api/orders/${id}/status`,
-        JSON.stringify({ expectedVersion: 1, status: 'PACKED' }),
-        { headers: headers(`${key}-pack`), tags: { kind: 'write' } },
+    const queue = http.get(base + '/api/orders?status=PLACED&pageSize=15');
+    observe(queue);
+    if (queue.status === 200 && queue.json('data').length) {
+      const order = queue.json('data')[(__VU + __ITER) % queue.json('data').length];
+      observe(
+        http.patch(
+          base + '/api/orders/' + order.id + '/status',
+          JSON.stringify({ expectedVersion: order.version, status: 'PACKED' }),
+          { headers: headers(key), tags: { kind: 'write' } },
+        ),
       );
-      observe(packed);
-      if (packed.status === 200) {
-        observe(
-          http.post(`${base}/api/orders/${id}/cancel`, JSON.stringify({ expectedVersion: 2 }), {
-            headers: headers(`${key}-cancel`),
-            tags: { kind: 'write' },
-          }),
-        );
-      }
     }
   }
   sleep(3 + Math.random() * 4);

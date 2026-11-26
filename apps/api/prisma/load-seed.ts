@@ -9,12 +9,22 @@ import type { PlacementInterface } from '../src/modules/order-module/services/or
 import type { FulfilmentInterface } from '../src/modules/order-module/services/order-fulfilment.service';
 import { logger } from '../src/modules/common-module/logger';
 async function main() {
-  const config = parseConfig(process.env);
+  const config = {
+    ...parseConfig(process.env),
+    capabilities: {
+      ...parseConfig(process.env).capabilities,
+      mobileVerification: false,
+      deliveryDetails: false,
+      partialCancellation: false,
+      packingEvidence: false,
+      deliveryEvidence: false,
+      deliveredStatus: false,
+    },
+  };
   if (!config.LOAD_TEST_MODE || process.env.ALLOW_LOAD_FIXTURES !== 'orderdesk-synthetic-only')
     throw new Error(
       'Load fixtures require LOAD_TEST_MODE, an _load database and ALLOW_LOAD_FIXTURES=orderdesk-synthetic-only',
     );
-  if (config.APP_MODE !== 'assignment') throw new Error('Use assignment mode for load fixtures');
   const count = Number(process.env.LOAD_ORDER_COUNT ?? 1000);
   if (!Number.isInteger(count) || count < 1 || count > 10000)
     throw new Error('LOAD_ORDER_COUNT must be 1–10000');

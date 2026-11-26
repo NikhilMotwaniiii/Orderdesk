@@ -1,3 +1,5 @@
+> Revised scope: Orderdesk has one complete workflow. APP_MODE and capability-disable environment switches are removed. Verification, delivery details, reductions, evidence and Delivered status are always enabled. Only photo requirements and the development inbox remain configurable.
+
 # Engineering decisions
 
 | Decision                     | Reason and tradeoff                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      |

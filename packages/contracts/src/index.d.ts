@@ -1,6 +1,5 @@
 export type OrderStatus = 'PLACED' | 'PACKED' | 'SHIPPED' | 'DELIVERED' | 'CANCELLED';
 export interface Capabilities {
-  mode: 'assignment' | 'enhanced';
   mobileVerification: boolean;
   deliveryDetails: boolean;
   partialCancellation: boolean;

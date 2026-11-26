@@ -18,7 +18,7 @@ async function main() {
   await Promise.all([prisma.$connect(), redis.connect()]);
   const { app, container } = createApp(prisma, redis, config);
   const server = app.listen(config.PORT, '0.0.0.0', () =>
-    logger.info({ port: config.PORT, mode: config.APP_MODE }, 'Orderdesk API ready'),
+    logger.info({ port: config.PORT }, 'Orderdesk API ready'),
   );
   server.requestTimeout = 15000;
   server.headersTimeout = 20000;

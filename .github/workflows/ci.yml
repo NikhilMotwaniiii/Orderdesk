@@ -27,7 +27,6 @@ jobs:
       WRITE_LIMIT: 10000
       IP_LIMIT: 100000
       SERVICE_WRITE_LIMIT: 100000
-      APP_MODE: assignment
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -46,12 +45,6 @@ jobs:
       - run: npm run db:seed
       - run: npx playwright install --with-deps chromium
       - run: npm run test:e2e
-      - name: Enhanced browser journey
-        run: npm run test:e2e
-        env:
-          E2E_MODE: enhanced
-          APP_MODE: enhanced
-          MOCK_OTP_INSPECTION: 'true'
       - uses: actions/upload-artifact@v4
         if: failure()
         with:

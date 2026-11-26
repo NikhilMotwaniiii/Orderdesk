@@ -15,7 +15,7 @@ import {
   Activity,
 } from 'lucide-react';
 import { useState } from 'react';
-import { useCapabilities, useDashboard } from '@/hooks/use-console';
+import { useDashboard } from '@/hooks/use-console';
 import { cn } from '@/lib/utils';
 const nav = [
   { href: '/', label: 'Overview', icon: LayoutDashboard },
@@ -25,7 +25,6 @@ const nav = [
 export function AppShell({ children }: { children: React.ReactNode }) {
   const path = usePathname();
   const [mobile, setMobile] = useState(false);
-  const { data: config } = useCapabilities();
   const { data: dashboard } = useDashboard();
   return (
     <div className="app-shell">
@@ -83,14 +82,8 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           <div className="mode-box">
             <Activity size={16} />
             <div>
-              <strong>
-                {config?.mode === 'enhanced' ? 'Enhanced operations' : 'Assignment mode'}
-              </strong>
-              <p>
-                {config?.mode === 'enhanced'
-                  ? 'Extended workflow enabled'
-                  : 'Core order workflow enabled'}
-              </p>
+              <strong>Orderdesk operations</strong>
+              <p>Full fulfilment workflow</p>
             </div>
           </div>
           <a className="nav-link" href="/api/docs" target="_blank" rel="noreferrer">

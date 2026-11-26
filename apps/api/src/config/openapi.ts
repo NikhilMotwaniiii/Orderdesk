@@ -523,7 +523,6 @@ export const openapi = {
         type: 'object',
         properties: Object.fromEntries(
           [
-            'mode',
             'mobileVerification',
             'deliveryDetails',
             'partialCancellation',
@@ -533,12 +532,7 @@ export const openapi = {
             'requirePackingEvidence',
             'requireDeliveryEvidence',
             'mockInspection',
-          ].map((k) => [
-            k,
-            k === 'mode'
-              ? { type: 'string', enum: ['assignment', 'enhanced'] }
-              : { type: 'boolean' },
-          ]),
+          ].map((k) => [k, { type: 'boolean' }]),
         ),
       },
       SendVerification: {

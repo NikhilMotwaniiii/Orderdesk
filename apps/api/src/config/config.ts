@@ -13,18 +13,11 @@ const schema = z.object({
   REDIS_URL: z.string().url(),
   PORT: z.coerce.number().int().min(1).max(65535).default(4000),
   WEB_ORIGIN: z.string().url().default('http://localhost:3000'),
-  APP_MODE: z.enum(['assignment', 'enhanced']).default('assignment'),
   SESSION_SECRET: z.string().min(32),
   OTP_SECRET: z.string().min(32),
   EVIDENCE_DIRECTORY: z.string().default('./uploads'),
   MOCK_OTP_INSPECTION: flag,
   LOAD_TEST_MODE: flag,
-  FEATURE_MOBILE_VERIFICATION: flag,
-  FEATURE_DELIVERY_DETAILS: flag,
-  FEATURE_PARTIAL_CANCELLATION: flag,
-  FEATURE_PACKING_EVIDENCE: flag,
-  FEATURE_DELIVERY_EVIDENCE: flag,
-  FEATURE_DELIVERED_STATUS: flag,
   REQUIRE_PACKING_EVIDENCE: flag,
   REQUIRE_DELIVERY_EVIDENCE: flag,
   READ_LIMIT: z.coerce.number().int().positive().default(120),
@@ -44,18 +37,16 @@ export function parseConfig(env: NodeJS.ProcessEnv) {
     (raw.NODE_ENV === 'production' || !new URL(raw.DATABASE_URL).pathname.endsWith('_load'))
   )
     throw new Error('Load-test mode requires a non-production database ending _load');
-  const enhanced = raw.APP_MODE === 'enhanced';
   const capabilities: Capabilities = {
-    mode: raw.APP_MODE,
-    mobileVerification: raw.FEATURE_MOBILE_VERIFICATION ?? enhanced,
-    deliveryDetails: raw.FEATURE_DELIVERY_DETAILS ?? enhanced,
-    partialCancellation: raw.FEATURE_PARTIAL_CANCELLATION ?? enhanced,
-    packingEvidence: raw.FEATURE_PACKING_EVIDENCE ?? enhanced,
-    deliveryEvidence: raw.FEATURE_DELIVERY_EVIDENCE ?? enhanced,
-    deliveredStatus: raw.FEATURE_DELIVERED_STATUS ?? enhanced,
+    mobileVerification: true,
+    deliveryDetails: true,
+    partialCancellation: true,
+    packingEvidence: true,
+    deliveryEvidence: true,
+    deliveredStatus: true,
     requirePackingEvidence: raw.REQUIRE_PACKING_EVIDENCE ?? false,
     requireDeliveryEvidence: raw.REQUIRE_DELIVERY_EVIDENCE ?? false,
-    mockInspection: raw.MOCK_OTP_INSPECTION ?? false,
+    mockInspection: raw.MOCK_OTP_INSPECTION ?? raw.NODE_ENV !== 'production',
   };
   if (capabilities.deliveryDetails && !capabilities.mobileVerification)
     throw new Error('Delivery details require mobile verification');
