@@ -10,9 +10,6 @@ import {
   Truck,
   PanelLeft,
   BookOpen,
-  ChevronDown,
-  Store,
-  Activity,
 } from 'lucide-react';
 import { useState } from 'react';
 import { useDashboard } from '@/hooks/use-console';
@@ -35,16 +32,6 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           </span>
           orderdesk<span className="brand-period">.</span>
         </Link>
-        <div className="workspace">
-          <span className="workspace-icon">
-            <Store size={18} />
-          </span>
-          <div>
-            <strong>Commerce operations</strong>
-            <span>Internal workspace</span>
-          </div>
-          <ChevronDown size={14} />
-        </div>
         <p className="nav-caption">WORKSPACE</p>
         <nav aria-label="Main navigation">
           {nav.map((n) => (
@@ -79,13 +66,6 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           </Link>
         </nav>
         <div className="sidebar-bottom">
-          <div className="mode-box">
-            <Activity size={16} />
-            <div>
-              <strong>Orderdesk operations</strong>
-              <p>Full fulfilment workflow</p>
-            </div>
-          </div>
           <a className="nav-link" href="/api/docs" target="_blank" rel="noreferrer">
             <BookOpen size={17} />
             API documentation
