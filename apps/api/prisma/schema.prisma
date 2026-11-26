@@ -1,0 +1,248 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum OrderStatus {
+  PLACED
+  PACKED
+  SHIPPED
+  DELIVERED
+  CANCELLED
+}
+
+enum MovementType {
+  INITIAL_STOCK
+  ORDER_PLACEMENT
+  ORDER_CANCELLATION
+  PARTIAL_CANCELLATION
+}
+
+enum EvidenceType {
+  PACKING_PROOF
+  DELIVERY_PROOF
+}
+
+enum VerificationStatus {
+  PENDING
+  VERIFIED
+  CONSUMED
+  LOCKED
+}
+
+model product {
+  id                String              @id @default(uuid()) @db.Uuid
+  sku               String              @unique @db.VarChar(40)
+  name              String              @db.VarChar(120)
+  description       String              @db.VarChar(500)
+  category          String              @db.VarChar(60)
+  priceInMinorUnits Int
+  availableStock    Int
+  isActive          Boolean             @default(true)
+  createdAtUtc      DateTime            @default(now()) @db.Timestamptz(3)
+  modifiedAtUtc     DateTime            @updatedAt @db.Timestamptz(3)
+  items             orderItem[]
+  movements         inventoryMovement[]
+
+  @@index([isActive, category, name])
+}
+
+model customer {
+  id                     String            @id @default(uuid()) @db.Uuid
+  fullName               String            @db.VarChar(120)
+  normalizedMobileNumber String            @unique @db.VarChar(16)
+  mobileVerifiedAtUtc    DateTime?         @db.Timestamptz(3)
+  createdAtUtc           DateTime          @default(now()) @db.Timestamptz(3)
+  modifiedAtUtc          DateTime          @updatedAt @db.Timestamptz(3)
+  addresses              customerAddress[]
+  orders                 order[]
+}
+
+model customerAddress {
+  id            String   @id @default(uuid()) @db.Uuid
+  customerId    String   @db.Uuid
+  addressLine1  String   @db.VarChar(200)
+  addressLine2  String?  @db.VarChar(200)
+  landmark      String?  @db.VarChar(120)
+  city          String   @db.VarChar(80)
+  state         String   @db.VarChar(80)
+  postalCode    String   @db.VarChar(16)
+  country       String   @db.VarChar(80)
+  createdAtUtc  DateTime @default(now()) @db.Timestamptz(3)
+  modifiedAtUtc DateTime @updatedAt @db.Timestamptz(3)
+  customer      customer @relation(fields: [customerId], references: [id], onDelete: Restrict)
+
+  @@index([customerId])
+}
+
+model order {
+  id                              String               @id @default(uuid()) @db.Uuid
+  orderReference                  String               @unique @default(dbgenerated("('ORD-' || nextval('order_reference_seq'::regclass)::text)")) @db.VarChar(32)
+  customerId                      String?              @db.Uuid
+  customerNameSnapshot            String?              @db.VarChar(120)
+  customerMobileSnapshot          String?              @db.VarChar(16)
+  deliveryAddressSnapshot         Json?
+  status                          OrderStatus          @default(PLACED)
+  originalTotalAmountInMinorUnits Int
+  totalAmountInMinorUnits         Int
+  currency                        String               @default("INR") @db.VarChar(3)
+  version                         Int                  @default(1)
+  cancellationReason              String?              @db.VarChar(500)
+  createdAtUtc                    DateTime             @default(now()) @db.Timestamptz(3)
+  modifiedAtUtc                   DateTime             @updatedAt @db.Timestamptz(3)
+  statusChangedAtUtc              DateTime             @default(now()) @map("status_changed_at") @db.Timestamptz(3)
+  packedAtUtc                     DateTime?            @db.Timestamptz(3)
+  shippedAtUtc                    DateTime?            @db.Timestamptz(3)
+  deliveredAtUtc                  DateTime?            @db.Timestamptz(3)
+  cancelledAtUtc                  DateTime?            @db.Timestamptz(3)
+  customer                        customer?            @relation(fields: [customerId], references: [id], onDelete: Restrict)
+  items                           orderItem[]
+  history                         orderStatusHistory[]
+  movements                       inventoryMovement[]
+  modifications                   orderModification[]
+  evidence                        orderEvidence[]
+
+  @@index([status, createdAtUtc(sort: Desc), id])
+  @@index([status, statusChangedAtUtc(sort: Desc), id])
+  @@index([createdAtUtc(sort: Desc), id])
+  @@index([statusChangedAtUtc(sort: Desc), id])
+  @@index([customerId])
+}
+
+model orderItem {
+  id                    String                  @id @default(uuid()) @db.Uuid
+  orderId               String                  @db.Uuid
+  productId             String                  @db.Uuid
+  productNameSnapshot   String                  @db.VarChar(120)
+  productSkuSnapshot    String                  @db.VarChar(40)
+  unitPriceInMinorUnits Int
+  originalQuantity      Int
+  quantity              Int
+  lineTotalInMinorUnits Int
+  createdAtUtc          DateTime                @default(now()) @db.Timestamptz(3)
+  modifiedAtUtc         DateTime                @updatedAt @db.Timestamptz(3)
+  order                 order                   @relation(fields: [orderId], references: [id], onDelete: Restrict)
+  product               product                 @relation(fields: [productId], references: [id], onDelete: Restrict)
+  modificationItems     orderModificationItem[]
+
+  @@unique([orderId, productId])
+}
+
+model orderStatusHistory {
+  id                 String          @id @default(uuid()) @db.Uuid
+  orderId            String          @db.Uuid
+  previousStatus     OrderStatus?
+  newStatus          OrderStatus
+  reason             String?         @db.VarChar(500)
+  anonymousSessionId String?         @db.Uuid
+  requestId          String          @db.Uuid
+  createdAtUtc       DateTime        @default(now()) @db.Timestamptz(3)
+  order              order           @relation(fields: [orderId], references: [id], onDelete: Restrict)
+  evidence           orderEvidence[]
+
+  @@index([orderId, createdAtUtc, id])
+}
+
+model orderModification {
+  id                         String                  @id @default(uuid()) @db.Uuid
+  orderId                    String                  @db.Uuid
+  previousVersion            Int
+  resultingVersion           Int
+  previousTotalInMinorUnits  Int
+  resultingTotalInMinorUnits Int
+  reason                     String                  @db.VarChar(500)
+  anonymousSessionId         String?                 @db.Uuid
+  requestId                  String                  @db.Uuid
+  createdAtUtc               DateTime                @default(now()) @db.Timestamptz(3)
+  order                      order                   @relation(fields: [orderId], references: [id], onDelete: Restrict)
+  items                      orderModificationItem[]
+
+  @@unique([orderId, resultingVersion])
+}
+
+model orderModificationItem {
+  id                String            @id @default(uuid()) @db.Uuid
+  modificationId    String            @db.Uuid
+  orderItemId       String            @db.Uuid
+  productId         String            @db.Uuid
+  previousQuantity  Int
+  resultingQuantity Int
+  restoredQuantity  Int
+  modification      orderModification @relation(fields: [modificationId], references: [id], onDelete: Restrict)
+  orderItem         orderItem         @relation(fields: [orderItemId], references: [id], onDelete: Restrict)
+
+  @@unique([modificationId, productId])
+}
+
+model inventoryMovement {
+  id            String       @id @default(uuid()) @db.Uuid
+  productId     String       @db.Uuid
+  orderId       String?      @db.Uuid
+  operationId   String       @db.Uuid
+  movementType  MovementType
+  quantityDelta Int
+  balanceBefore Int
+  balanceAfter  Int
+  requestId     String?      @db.Uuid
+  createdAtUtc  DateTime     @default(now()) @db.Timestamptz(3)
+  product       product      @relation(fields: [productId], references: [id], onDelete: Restrict)
+  order         order?       @relation(fields: [orderId], references: [id], onDelete: Restrict)
+
+  @@unique([operationId, productId])
+  @@index([productId, createdAtUtc, id])
+  @@index([orderId])
+}
+
+model orderEvidence {
+  id                   String              @id @default(uuid()) @db.Uuid
+  orderId              String              @db.Uuid
+  orderStatusHistoryId String?             @db.Uuid
+  orderVersion         Int
+  evidenceType         EvidenceType
+  storageKey           String              @unique @db.VarChar(80)
+  mimeType             String              @db.VarChar(40)
+  fileSize             Int
+  checksum             String              @db.VarChar(64)
+  anonymousSessionId   String              @db.Uuid
+  createdAtUtc         DateTime            @default(now()) @db.Timestamptz(3)
+  order                order               @relation(fields: [orderId], references: [id], onDelete: Restrict)
+  history              orderStatusHistory? @relation(fields: [orderStatusHistoryId], references: [id], onDelete: Restrict)
+
+  @@index([orderId, createdAtUtc])
+  @@index([orderStatusHistoryId, createdAtUtc])
+}
+
+model mobileVerification {
+  id                     String             @id @default(uuid()) @db.Uuid
+  normalizedMobileNumber String             @db.VarChar(16)
+  otpDigest              String             @db.VarChar(64)
+  proofDigest            String?            @unique @db.VarChar(64)
+  status                 VerificationStatus @default(PENDING)
+  attemptCount           Int                @default(0)
+  resendCount            Int                @default(0)
+  expiresAtUtc           DateTime           @db.Timestamptz(3)
+  lastSentAtUtc          DateTime           @default(now()) @db.Timestamptz(3)
+  verifiedAtUtc          DateTime?          @db.Timestamptz(3)
+  consumedAtUtc          DateTime?          @db.Timestamptz(3)
+  anonymousSessionId     String             @db.Uuid
+  createdAtUtc           DateTime           @default(now()) @db.Timestamptz(3)
+  modifiedAtUtc          DateTime           @updatedAt @db.Timestamptz(3)
+
+  @@index([normalizedMobileNumber, createdAtUtc])
+}
+
+model idempotencyRequest {
+  id              String   @id @default(uuid()) @db.Uuid
+  operation       String   @db.VarChar(100)
+  idempotencyKey  String   @db.VarChar(128)
+  requestHash     String   @db.VarChar(64)
+  responsePayload Json
+  responseStatus  Int
+  createdAtUtc    DateTime @default(now()) @db.Timestamptz(3)
+
+  @@unique([operation, idempotencyKey])
+}

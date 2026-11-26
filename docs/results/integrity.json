@@ -1,0 +1,52 @@
+{
+  "orderdesk": {
+    "inventoryViolations": 0,
+    "allocationViolations": 0,
+    "totalViolations": 0,
+    "orders": [
+      {
+        "status": "CANCELLED",
+        "count": 4
+      },
+      {
+        "status": "PLACED",
+        "count": 3
+      },
+      {
+        "status": "SHIPPED",
+        "count": 5
+      },
+      {
+        "status": "DELIVERED",
+        "count": 1
+      },
+      {
+        "status": "PACKED",
+        "count": 2
+      }
+    ]
+  },
+  "orderdesk_load": {
+    "inventoryViolations": 0,
+    "allocationViolations": 0,
+    "totalViolations": 0,
+    "orders": [
+      {
+        "status": "SHIPPED",
+        "count": 33
+      },
+      {
+        "status": "PACKED",
+        "count": 33
+      },
+      {
+        "status": "CANCELLED",
+        "count": 44
+      },
+      {
+        "status": "PLACED",
+        "count": 34
+      }
+    ]
+  }
+}

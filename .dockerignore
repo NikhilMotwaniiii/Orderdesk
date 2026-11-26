@@ -1,0 +1,9 @@
+**/node_modules
+**/.next
+**/dist
+.pnpm-store
+.git
+.env
+**/uploads
+**/test-results
+**/playwright-report

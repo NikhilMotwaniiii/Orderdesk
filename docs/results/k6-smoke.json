@@ -1,0 +1,177 @@
+{
+  "root_group": {
+    "name": "",
+    "path": "",
+    "id": "d41d8cd98f00b204e9800998ecf8427e",
+    "groups": {},
+    "checks": {
+      "expected response": {
+        "name": "expected response",
+        "path": "::expected response",
+        "id": "8f3b497aa8d65e3105cee4ac9b568075",
+        "passes": 282,
+        "fails": 0
+      }
+    }
+  },
+  "metrics": {
+    "http_req_waiting": {
+      "p(95)": 52.46511999999995,
+      "p(99)": 2455.675544000004,
+      "max": 2890.7024,
+      "avg": 64.46724718309855,
+      "min": 3.6659,
+      "med": 21.844
+    },
+    "checks": {
+      "passes": 282,
+      "fails": 0,
+      "value": 1
+    },
+    "http_req_receiving": {
+      "avg": 0.48434366197183115,
+      "min": 0,
+      "med": 0.40445,
+      "p(95)": 1.0180399999999998,
+      "p(99)": 1.4746150000000053,
+      "max": 15.2614
+    },
+    "iterations": {
+      "count": 140,
+      "rate": 4.421173813626245
+    },
+    "http_req_duration{kind:write}": {
+      "p(95)": 70.17319499999994,
+      "p(99)": 2171.5868499999965,
+      "max": 2675.6578,
+      "avg": 84.10762954545453,
+      "min": 18.2282,
+      "med": 32.693,
+      "thresholds": {
+        "p(95)<500": false
+      }
+    },
+    "http_req_duration": {
+      "avg": 65.03386408450706,
+      "min": 4.3345,
+      "med": 22.32025,
+      "p(95)": 52.603329999999985,
+      "p(99)": 2456.5028020000036,
+      "max": 2892.4369
+    },
+    "http_req_duration{kind:read}": {
+      "avg": 32.93806799999999,
+      "min": 4.3345,
+      "med": 10.73385,
+      "p(95)": 45.46619499999996,
+      "p(99)": 49.862596999999994,
+      "max": 2892.4369,
+      "thresholds": {
+        "p(95)<300": false
+      }
+    },
+    "http_reqs": {
+      "count": 284,
+      "rate": 8.968666879070383
+    },
+    "data_sent": {
+      "count": 64773,
+      "rate": 2045.5192245000912
+    },
+    "http_req_failed": {
+      "passes": 0,
+      "fails": 284,
+      "value": 0
+    },
+    "vus_max": {
+      "value": 50,
+      "min": 50,
+      "max": 50
+    },
+    "http_req_duration{expected_response:true}": {
+      "avg": 65.03386408450706,
+      "min": 4.3345,
+      "med": 22.32025,
+      "p(95)": 52.603329999999985,
+      "p(99)": 2456.5028020000036,
+      "max": 2892.4369
+    },
+    "http_req_blocked": {
+      "med": 0,
+      "p(95)": 2.0127099999999993,
+      "p(99)": 6.65552400000003,
+      "max": 16.1028,
+      "avg": 0.5196693661971831,
+      "min": 0
+    },
+    "iteration_duration": {
+      "min": 3042.0763,
+      "med": 5039.7136,
+      "p(95)": 6989.8883399999995,
+      "p(99)": 8314.863744999991,
+      "max": 8715.1729,
+      "avg": 5121.553584285718
+    },
+    "http_req_tls_handshaking": {
+      "avg": 0,
+      "min": 0,
+      "med": 0,
+      "p(95)": 0,
+      "p(99)": 0,
+      "max": 0
+    },
+    "unexpected_failures": {
+      "fails": 282,
+      "passes": 0,
+      "thresholds": {
+        "rate<0.01": false
+      },
+      "value": 0
+    },
+    "http_req_sending": {
+      "p(99)": 0.997876,
+      "max": 1.0297,
+      "avg": 0.08227323943661974,
+      "min": 0,
+      "med": 0,
+      "p(95)": 0.660865
+    },
+    "http_req_connecting": {
+      "max": 16.1028,
+      "avg": 0.4716112676056338,
+      "min": 0,
+      "med": 0,
+      "p(95)": 1.9882249999999992,
+      "p(99)": 6.54935900000002
+    },
+    "vus": {
+      "max": 50,
+      "value": 3,
+      "min": 0
+    },
+    "business_conflicts": {
+      "count": 0,
+      "rate": 0
+    },
+    "data_received": {
+      "count": 759869,
+      "rate": 23996.520889902582
+    }
+  },
+  "setup_data": {
+    "products": [
+      "0e013ff3-d54b-4c91-82d3-50455a45c1ea",
+      "9afd8662-be5e-4517-a250-41459e73ebd1",
+      "36500b05-0f99-4c5d-9b87-6da865ff4a41",
+      "592c7e60-9b8c-4010-8bad-8dc8ab3a98db",
+      "0525dead-89f6-47cd-9bb5-302421e5fb68",
+      "dba2fe7d-44a4-4b39-ab30-3a4830081436",
+      "c9822d06-cefe-4c69-844e-a43e66cecb0e",
+      "1c0b2282-426a-4052-9861-df93a1ecb4a2",
+      "8e692677-ab14-4c52-841b-8554c6e74fa4",
+      "cfad6eee-b9fd-48f7-b8cf-feeff8951042",
+      "23ef9a59-39f3-4213-9c74-7af9bd226487",
+      "20498161-6cab-42e1-99b1-67f471290e68"
+    ]
+  }
+}

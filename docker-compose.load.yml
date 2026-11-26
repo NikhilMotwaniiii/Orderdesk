@@ -1,0 +1,15 @@
+name: orderdesk-load
+services:
+  postgres:
+    environment:
+      POSTGRES_DB: orderdesk_load
+  init:
+    environment:
+      DATABASE_URL: postgresql://orderdesk:orderdesk_local@postgres:5432/orderdesk_load?connection_limit=10&pool_timeout=5
+      LOAD_TEST_MODE: 'true'
+  api:
+    environment:
+      DATABASE_URL: postgresql://orderdesk:orderdesk_local@postgres:5432/orderdesk_load?connection_limit=10&pool_timeout=5
+      LOAD_TEST_MODE: 'true'
+      IP_LIMIT: '100000'
+      SERVICE_WRITE_LIMIT: '30000'

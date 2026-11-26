@@ -1,0 +1,107 @@
+name: orderdesk
+services:
+  postgres:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: orderdesk
+      POSTGRES_PASSWORD: orderdesk_local
+      POSTGRES_DB: orderdesk
+    ports: ['127.0.0.1:5432:5432']
+    volumes: ['postgres_data:/var/lib/postgresql/data']
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U orderdesk -d orderdesk']
+      interval: 3s
+      timeout: 3s
+      retries: 20
+  redis:
+    image: redis:7-alpine
+    command: ['redis-server', '--appendonly', 'yes']
+    ports: ['127.0.0.1:6379:6379']
+    volumes: ['redis_data:/data']
+    healthcheck:
+      test: ['CMD', 'redis-cli', 'ping']
+      interval: 3s
+      timeout: 3s
+      retries: 20
+  init:
+    build:
+      context: .
+      dockerfile: infrastructure/docker/Dockerfile
+      target: api
+    environment: &api-env
+      DATABASE_URL: postgresql://orderdesk:orderdesk_local@postgres:5432/orderdesk?connection_limit=10&pool_timeout=5
+      REDIS_URL: redis://redis:6379
+      SESSION_SECRET: ${SESSION_SECRET:-local-only-session-secret-change-before-real-use}
+      OTP_SECRET: ${OTP_SECRET:-local-only-otp-secret-change-before-real-use}
+      NODE_ENV: development
+      APP_MODE: ${APP_MODE:-assignment}
+      WEB_ORIGIN: http://localhost:3000
+      MOCK_OTP_INSPECTION: ${MOCK_OTP_INSPECTION:-false}
+      FEATURE_MOBILE_VERIFICATION: ${FEATURE_MOBILE_VERIFICATION:-}
+      FEATURE_DELIVERY_DETAILS: ${FEATURE_DELIVERY_DETAILS:-}
+      FEATURE_PARTIAL_CANCELLATION: ${FEATURE_PARTIAL_CANCELLATION:-}
+      FEATURE_PACKING_EVIDENCE: ${FEATURE_PACKING_EVIDENCE:-}
+      FEATURE_DELIVERY_EVIDENCE: ${FEATURE_DELIVERY_EVIDENCE:-}
+      FEATURE_DELIVERED_STATUS: ${FEATURE_DELIVERED_STATUS:-}
+      REQUIRE_PACKING_EVIDENCE: ${REQUIRE_PACKING_EVIDENCE:-false}
+      REQUIRE_DELIVERY_EVIDENCE: ${REQUIRE_DELIVERY_EVIDENCE:-false}
+      EVIDENCE_DIRECTORY: /app/uploads
+    command: ['sh', '-c', 'npm run db:migrate && npm run db:seed']
+    depends_on:
+      postgres: { condition: service_healthy }
+      redis: { condition: service_healthy }
+  api:
+    build:
+      context: .
+      dockerfile: infrastructure/docker/Dockerfile
+      target: api
+    environment: *api-env
+    ports: ['127.0.0.1:4000:4000']
+    volumes: ['evidence_data:/app/uploads']
+    depends_on:
+      init: { condition: service_completed_successfully }
+    healthcheck:
+      test:
+        [
+          'CMD',
+          'node',
+          '-e',
+          "fetch('http://localhost:4000/api/readiness').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))",
+        ]
+      interval: 5s
+      timeout: 4s
+      retries: 20
+  web:
+    build:
+      context: .
+      dockerfile: infrastructure/docker/Dockerfile
+      target: web
+    environment:
+      API_INTERNAL_URL: http://api:4000
+      NODE_ENV: production
+    ports: ['127.0.0.1:3000:3000']
+    depends_on:
+      api: { condition: service_healthy }
+    healthcheck:
+      test:
+        [
+          'CMD',
+          'node',
+          '-e',
+          "fetch('http://localhost:3000').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))",
+        ]
+      interval: 10s
+      timeout: 4s
+      retries: 10
+  k6:
+    image: grafana/k6:1.5.0
+    profiles: ['load']
+    volumes: ['./infrastructure/load-tests:/scripts:ro']
+    environment:
+      BASE_URL: http://api:4000
+      ALLOW_SYNTHETIC_LOAD: ${ALLOW_SYNTHETIC_LOAD:-false}
+    command: ['run', '/scripts/operations.js']
+volumes:
+  postgres_data:
+  redis_data:
+  evidence_data:
