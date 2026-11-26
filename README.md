@@ -4,7 +4,7 @@
 
 Orderdesk is a commerce operations console for placing orders, managing fulfilment and tracking inventory. It brings customer verification, delivery details, quantity reductions, photo evidence and an order timeline into one focused interface.
 
-![Orderdesk console](docs/screenshots/ui-polish.png)
+![Orderdesk console](docs/screenshots/01-overview.png)
 
 ## Run it in one command
 
@@ -45,7 +45,11 @@ Wait for `api` and `web` to be healthy. The `init` service should finish with ex
 
 Use synthetic numbers in the range **+919000000000 through +919000000099** for the development inbox. Photos accept JPEG, PNG and WebP, with a limit of 5 MB per upload and three photos per transition. Photos are optional by default; `REQUIRE_PACKING_EVIDENCE` and `REQUIRE_DELIVERY_EVIDENCE` can make them mandatory.
 
-![Verified customer checkout](docs/screenshots/enhanced-checkout.png)
+![Verified customer checkout](docs/screenshots/04-customer-verification.png)
+
+## Screenshots
+
+See the [complete screenshot gallery](docs/screenshots/README.md) for order entry, verification, fulfilment actions, inventory, history and mobile views.
 
 ## What the project covers
 
