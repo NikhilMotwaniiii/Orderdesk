@@ -1,0 +1,199 @@
+/* A restrained finishing layer; layout and operational behavior stay intact. */
+:root {
+  --background: #f6f7f5;
+  --foreground: #202b26;
+  --muted: #68756c;
+  --border: #dfe5de;
+}
+
+h1 {
+  letter-spacing: -0.035em;
+}
+.page-heading > div > p:last-child {
+  line-height: 1.65;
+}
+.eyebrow,
+.nav-caption {
+  letter-spacing: 0.11em;
+}
+.panel {
+  border-color: var(--border);
+  box-shadow: 0 1px 2px #193c3504;
+}
+.panel-heading {
+  border-bottom-color: #e8ece6;
+}
+.panel-heading h2 {
+  font-weight: 620;
+}
+.panel-heading p,
+.cell-secondary,
+.cart-help,
+.order-entry-note {
+  color: #6d796c !important;
+}
+
+.sidebar {
+  border-right-color: #e0e6de;
+}
+.nav-link {
+  transition:
+    background-color 140ms ease,
+    color 140ms ease;
+}
+.nav-active {
+  background: #edf3ed;
+  color: #193c35;
+  box-shadow: inset 3px 0 #193c35;
+}
+.nav-count {
+  font-variant-numeric: tabular-nums;
+}
+.app-header {
+  background: #fff;
+}
+.header-location strong {
+  color: #394b3e;
+}
+
+.button {
+  font-weight: 580;
+  transition:
+    background-color 140ms ease,
+    border-color 140ms ease,
+    box-shadow 140ms ease;
+}
+.button-primary {
+  box-shadow: 0 1px 2px #193c351a;
+}
+.button-primary:hover {
+  background: #244c40;
+  border-color: #244c40;
+  box-shadow: 0 2px 5px #193c351a;
+}
+.button-outline {
+  border-color: #d9e1d5;
+  color: #42573e;
+}
+.button:focus-visible,
+a:focus-visible {
+  outline: 2px solid #527b58;
+  outline-offset: 3px;
+}
+.search-input:focus-within {
+  border-color: #75967a;
+  box-shadow: 0 0 0 3px #193c3509;
+}
+.search-input input::placeholder {
+  color: #7c8879;
+}
+
+.metric {
+  border-color: var(--border);
+}
+.metric:hover {
+  border-color: #92ad92;
+  background: #fdfefb;
+}
+.metric-number {
+  color: #193c35;
+  font-weight: 620;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.045em;
+}
+.metric-top {
+  color: #586951;
+}
+.metric-icon {
+  border-radius: 6px;
+}
+.data-table th {
+  color: #68775f;
+  background: #f8faf6;
+  font-weight: 550;
+}
+.data-table td {
+  border-bottom-color: #e9ede5;
+}
+.data-table tbody tr:hover {
+  background: #f7faf4;
+}
+.order-reference {
+  color: #244f36;
+  font-weight: 600;
+}
+.money-cell,
+.catalogue-price,
+.cart-total strong,
+.quantity-input input {
+  font-variant-numeric: tabular-nums;
+}
+.money-cell {
+  color: #40563a !important;
+}
+.product-icon {
+  background: #f1f5eb;
+  border-color: #e2e9d9;
+  color: #7d946b;
+}
+.product-name-cell strong,
+.cart-item-top strong {
+  color: #354a2f;
+}
+.catalogue-row:hover {
+  background: #fbfdf8;
+}
+.catalogue-conflict:hover {
+  background: #fdf3ef;
+}
+.cart-summary {
+  background: #fafcf6;
+}
+.cart-total strong {
+  color: #244f36;
+}
+.queue-list strong {
+  color: #3e6537;
+}
+.queue-list > a:hover {
+  background: #f8fbf4;
+}
+.text-link {
+  color: #3d6435;
+}
+.status {
+  font-weight: 550;
+  border: 1px solid transparent;
+}
+.status-placed {
+  color: #386b98;
+  background: #eef4fa;
+  border-color: #e0eaf5;
+}
+.status-packed {
+  color: #85661b;
+  background: #fbf6e8;
+  border-color: #f1e8ca;
+}
+.status-shipped {
+  color: #2a705d;
+  background: #edf6f0;
+  border-color: #dcece2;
+}
+.status-delivered {
+  color: #386e36;
+  background: #edf6e9;
+  border-color: #dfebd7;
+}
+.status-cancelled {
+  color: #a05543;
+  background: #fbf0eb;
+  border-color: #f1dfd6;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .nav-link,
+  .button {
+    transition: none;
+  }
+}

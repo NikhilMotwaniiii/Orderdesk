@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import { QueryProvider } from '@/providers/query-provider';
 import { AppShell } from '@/components/layout/app-shell';
 import './globals.css';
+import './polish.css';
 export const metadata: Metadata = {
   title: 'Orderdesk · Commerce operations',
   description: 'Inventory-aware phone order management and fulfilment.',
