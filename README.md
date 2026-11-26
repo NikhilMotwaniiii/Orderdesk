@@ -14,7 +14,7 @@ Install Docker Desktop with its Linux engine running, then from this repository:
 docker compose up --build
 ```
 
-Open **[localhost:3000](http://localhost:3000)**. API documentation is at **[localhost:4000/api/docs](http://localhost:4000/api/docs)**, with machine-readable OpenAPI at `/api/openapi.json`.
+Open **[localhost:3000](http://localhost:3000)**. Interactive API documentation is at **[localhost:3000/api/docs](http://localhost:3000/api/docs)**, with machine-readable OpenAPI at `/api/openapi.json`. Use this same-origin documentation URL for Swagger mutations; the API deliberately accepts browser origins from the configured console.
 
 Compose starts PostgreSQL 17, Redis 7, a controlled migration/catalogue initialization, the Express API and Next.js frontend. Named volumes preserve orders, stock and evidence. Startup applies checked-in migrations and inserts only missing catalogue products. It never resets modified stock. Twelve products include low-stock and unavailable items.
 

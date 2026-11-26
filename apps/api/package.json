@@ -7,13 +7,13 @@
     "dev": "tsc -p tsconfig.build.json && node --watch dist/src/server.js",
     "start": "node dist/src/server.js",
     "typecheck": "tsc --noEmit",
-    "db:generate": "prisma generate",
-    "db:migrate": "prisma migrate deploy",
-    "db:seed": "ts-node prisma/seed.ts",
-    "db:demo": "ts-node prisma/seed.ts --demo",
+    "db:generate": "node ../../scripts/prisma.mjs generate",
+    "db:migrate": "node ../../scripts/prisma.mjs migrate deploy",
+    "db:seed": "ts-node --transpile-only prisma/seed.ts",
+    "db:demo": "ts-node --transpile-only prisma/seed.ts --demo",
     "test": "vitest run tests/unit.test.ts",
     "test:integration": "vitest run tests/integration.test.ts",
-    "db:load": "ts-node prisma/load-seed.ts"
+    "db:load": "ts-node --transpile-only prisma/load-seed.ts"
   },
   "dependencies": {
     "@orderdesk/contracts": "file:../../packages/contracts",
