@@ -11,7 +11,7 @@
     "db:migrate": "node ../../scripts/prisma.mjs migrate deploy",
     "db:seed": "ts-node --transpile-only prisma/seed.ts",
     "db:demo": "ts-node --transpile-only prisma/seed.ts --demo",
-    "test": "vitest run tests/unit.test.ts",
+    "test": "vitest run tests/unit.test.ts tests/docs.test.ts",
     "test:integration": "vitest run tests/integration.test.ts",
     "db:load": "ts-node --transpile-only prisma/load-seed.ts"
   },

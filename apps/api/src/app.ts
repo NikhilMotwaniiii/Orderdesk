@@ -10,7 +10,7 @@ import { context } from './modules/common-module/context';
 import { rateLimit, signedSession, type RedisConnection } from './modules/common-module/rate-limit';
 import { logger } from './modules/common-module/logger';
 import { openapi } from './config/openapi';
-import swaggerUi from 'swagger-ui-express';
+import { registerDocs } from './config/docs';
 import { MulterError } from 'multer';
 export function createApp(prisma: PrismaClient, redis: RedisConnection, config: Config) {
   const container = createContainer(prisma, redis, config);
@@ -43,7 +43,7 @@ export function createApp(prisma: PrismaClient, redis: RedisConnection, config: 
     app.use(rateLimit(redis, config));
     app.use(express.json({ limit: '64kb', strict: true }));
     app.get('/api/openapi.json', (_req, res) => res.json(openapi));
-    app.use('/api/docs', swaggerUi.serve, swaggerUi.setup(openapi));
+    registerDocs(app);
   });
   server.setErrorConfig((app) => {
     app.use((_req, _res, next) =>
